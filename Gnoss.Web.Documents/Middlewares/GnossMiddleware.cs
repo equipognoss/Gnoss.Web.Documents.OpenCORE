@@ -7,48 +7,47 @@ using Microsoft.AspNetCore.Http;
 using Es.Riam.Gnoss.Util.Configuracion;
 using Es.Riam.Gnoss.AD.EntityModel;
 
-namespace Gnoss.Web.Documents.Middlewares
+namespace Gnoss.Web.Documents.Middlewares;
+
+public class GnossMiddleware
 {
-    public class GnossMiddleware
+    //private static GestorParametroAplicacion mGestorParametroAplicacion;
+
+    private ConfigService _configService;
+    private RequestDelegate _next;
+
+    public GnossMiddleware(RequestDelegate next, ConfigService configService)
     {
-        //private static GestorParametroAplicacion mGestorParametroAplicacion;
-
-        private ConfigService _configService;
-        private RequestDelegate _next;
-
-        public GnossMiddleware(RequestDelegate next, ConfigService configService)
-        {
-            _configService = configService;
-            _next = next;
-        }
-
-        protected void Application_Start(IHostEnvironment env)
-        {
-            //AreaRegistration.RegisterAllAreas();
-            //GlobalConfiguration.Configure(WebApiConfig.Register);
-            //FilterConfig.RegisterGlobalFilters(GlobalFilters.Filters);
-            //RouteConfig.RegisterRoutes(RouteTable.Routes);
-            //BundleConfig.RegisterBundles(BundleTable.Bundles);
-
-            //Establezco la ruta del fichero de error por defecto
-            //Util.General.Error.RUTA_FICHERO_ERROR = this.Server.MapPath("~/logs") + "\\" + "error" + "_" + DateTime.Now.ToString("yyyy-MM-dd") + ".log";        
-            LoggingService.RUTA_DIRECTORIO_ERROR = Path.Combine(env.ContentRootPath, "logs");
-            //Util.General.Error.RUTA_FICHERO_CONSULTA_COSTOSA = this.Server.MapPath("~/logs") + "\\" + "consulta_costosa" + "_" + DateTime.Now.ToString("yyyy-MM-dd") + ".log";
-        }
-
-        public async Task Invoke(HttpContext context, LoggingService error, IHostEnvironment env, EntityContext entityContext)
-        {
-            entityContext.SetTrackingFalse();
-            Application_Start(env);
-            await _next(context);
-        }
+        _configService = configService;
+        _next = next;
     }
 
-    public static class ApplicationStartExtensions
+    protected void Application_Start(IHostEnvironment env)
     {
-        public static IApplicationBuilder UseGnossMiddleware(this IApplicationBuilder app)
-        {
-            return app.UseMiddleware<GnossMiddleware>();
-        }
+        //AreaRegistration.RegisterAllAreas();
+        //GlobalConfiguration.Configure(WebApiConfig.Register);
+        //FilterConfig.RegisterGlobalFilters(GlobalFilters.Filters);
+        //RouteConfig.RegisterRoutes(RouteTable.Routes);
+        //BundleConfig.RegisterBundles(BundleTable.Bundles);
+
+        //Establezco la ruta del fichero de error por defecto
+        //Util.General.Error.RUTA_FICHERO_ERROR = this.Server.MapPath("~/logs") + "\\" + "error" + "_" + DateTime.Now.ToString("yyyy-MM-dd") + ".log";        
+        LoggingService.RUTA_DIRECTORIO_ERROR = Path.Combine(env.ContentRootPath, "logs");
+        //Util.General.Error.RUTA_FICHERO_CONSULTA_COSTOSA = this.Server.MapPath("~/logs") + "\\" + "consulta_costosa" + "_" + DateTime.Now.ToString("yyyy-MM-dd") + ".log";
+    }
+
+    public async Task Invoke(HttpContext context, LoggingService error, IHostEnvironment env, EntityContext entityContext)
+    {
+        entityContext.SetTrackingFalse();
+        Application_Start(env);
+        await _next(context);
+    }
+}
+
+public static class ApplicationStartExtensions
+{
+    public static IApplicationBuilder UseGnossMiddleware(this IApplicationBuilder app)
+    {
+        return app.UseMiddleware<GnossMiddleware>();
     }
 }
